@@ -1,7 +1,7 @@
 [project]
 name = "promptmill"
 version = "3.5.0"
-description = "AI-powered prompt generator for video, image, and creative content"
+description = "AI-powered prompt generator for video, image, audio, 3D and creative content"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.13"

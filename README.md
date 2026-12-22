@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="PromptMill" width="320">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.svg">
+  <img src="assets/logo.svg" alt="PromptMill" width="280">
+</picture>
 
 <br/>
 
@@ -27,8 +30,8 @@ PromptMill is a self-contained web UI that runs **entirely locally** - no API ke
 <table>
 <tr>
 <td align="center"><b>169</b><br><sub>Prompt Targets</sub></td>
-<td align="center"><b>7</b><br><sub>LLM Tiers</sub></td>
-<td align="center"><b>1B-8B</b><br><sub>Parameters</sub></td>
+<td align="center"><b>8</b><br><sub>LLM Tiers</sub></td>
+<td align="center"><b>1B-24B</b><br><sub>Parameters</sub></td>
 <td align="center"><b>100%</b><br><sub>Local</sub></td>
 </tr>
 </table>
@@ -80,7 +83,7 @@ Open **http://localhost:7610** - API docs at **http://localhost:7610/docs**.
 | Image | Base | Use |
 |:------|:-----|:----|
 | `ghcr.io/kekzl/promptmill:cpu` | `python:3.14-slim-trixie` | No GPU required |
-| `ghcr.io/kekzl/promptmill:gpu` | `nvidia/cuda:13.5.0-ubuntu26.04` | NVIDIA GPU, CUDA offload |
+| `ghcr.io/kekzl/promptmill:gpu` | `nvidia/cuda:13.5.1-runtime-ubuntu26.04` | NVIDIA GPU, CUDA offload |
 
 Version-pinned tags follow releases: `ghcr.io/kekzl/promptmill:3.5.0-cpu`.
 
@@ -113,8 +116,9 @@ compiler. The GPU image compiles it against CUDA, which takes a while.
 - **REST API** - Generate prompts from scripts, streaming or buffered
 - **Model Cleanup** - Delete downloaded models to free disk space
 - **Zero Config** - Prebuilt images, one start script
-- **Fully Offline** - No API keys or internet required after the first model download
-- **Thread-Safe** - Concurrent request handling with proper locking
+- **Offline After Setup** - No API keys, no telemetry, no internet needed after the first model download (only `/docs` loads its viewer from a CDN)
+- **Safe Defaults** - Reachable from your machine only, optional password, pinned and checksum-verified models
+- **Request Queue** - One generation at a time, up to 8 running or waiting, then a clear "busy" answer
 
 ---
 
@@ -125,12 +129,12 @@ compiler. The GPU image compiles it against CUDA, which takes a while.
 ### Main Interface
 <img src="assets/screenshot-main.png" alt="PromptMill Main Interface" width="800">
 
-*Clean dark UI with quick examples and customizable generation settings*
+*Category filter, matching examples and the generated prompt*
 
-### AI Model Targets
-<img src="assets/screenshot-models.png" alt="PromptMill Model Selection" width="800">
+### Target Selection
+<img src="assets/screenshot-models.png" alt="PromptMill target list filtered to Video" width="800">
 
-*Support for Video, Image, Audio, 3D, and Creative AI tools*
+*Filter 169 targets by category, or type to search*
 
 </div>
 
@@ -213,6 +217,17 @@ curl -s http://localhost:7610/api/generate \
 
 Optional fields: `model`, `temperature` (0.1-2.0), `max_tokens` (100-2000). Omitting `model` uses the VRAM-selected tier.
 
+With `PROMPTMILL_PASSWORD` set, add `-H 'Authorization: Bearer <password>'`. `/health` never needs it.
+
+| Status | Meaning |
+|:-------|:--------|
+| `401` | Password missing or wrong |
+| `403` | Request came from another website |
+| `404` | Unknown target, model or category |
+| `411`, `413` | Body without `Content-Length`, or larger than 1 MiB |
+| `422` | Invalid field, for example input over 10,000 characters |
+| `503` | Generation failed, or the queue is full (then with `Retry-After`) |
+
 Health response:
 
 ```json
@@ -282,6 +297,7 @@ PromptMill/
 │       ├── api.py           # REST API router
 │       ├── examples.py      # Per-category starter examples
 │       ├── history.py       # Per-session prompt history
+│       ├── security.py      # Password, host and cross-site checks
 │       └── theme.py         # Dark theme configuration
 ├── tests/                   # Unit & integration tests
 ├── start.sh                 # One-command launcher
@@ -290,7 +306,8 @@ PromptMill/
 ├── Dockerfile.gpu           # CUDA build
 ├── Dockerfile.cpu           # CPU build
 ├── Dockerfile.test          # Lint + test image (no llama-cpp compile)
-└── pyproject.toml           # Project config & dependencies
+├── pyproject.toml           # Project config & dependencies
+└── uv.lock                  # Exact, hash-checked dependency versions
 ```
 
 ---
@@ -352,6 +369,16 @@ PromptMill uses **Hexagonal Architecture** (Ports and Adapters) with **Domain-Dr
 - Try a smaller model (lower VRAM tier)
 - Close other GPU-intensive applications
 - The model auto-unloads after 10 seconds of inactivity
+
+### Not Reachable From Other Devices
+The default is local access only. Set in `.env`, then run `./start.sh` again:
+```bash
+PROMPTMILL_BIND=0.0.0.0
+PROMPTMILL_PASSWORD=<long random password>
+```
+
+### 403 "Cross-site request blocked" Behind a Proxy
+The proxy must pass the original host name as `Host` or `X-Forwarded-Host`.
 
 ### Port Already in Use
 ```bash

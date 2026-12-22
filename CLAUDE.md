@@ -67,9 +67,10 @@ no framework. Adding a dependency means adding a property there and nothing else
   The test image deliberately omits `llama-cpp-python` for the same reason.
 - **Generation is a generator** (streamed into Gradio and into `/api/generate/stream`), not
   a return value.
-- **"Already loaded" means path AND GPU split.** The GPU-layers slider is a real override;
-  `LoadModelUseCase` reloads when it changes, so a path-only comparison would silently
-  ignore the user.
+- **"Already loaded" means path, GPU split AND context length.** The GPU-layers slider is a real
+  override, and tiers may share a file; a path-only comparison would silently ignore both.
+- **At most `max_pending` (8) generations run or wait** (`PromptService`), then
+  `ServiceBusyError`, a 503 in the API. Each waiter blocks a server thread.
 - **The chat template comes from the GGUF.** `Model.chat_format=None` lets llama.cpp use
   the embedded template; set it only as an override. A wrong template produces garbage silently, never a crash.
 - **Context grows with the tier** (4K up to 32K on 24GB and 32GB). `vram_required` is weights plus
@@ -86,7 +87,7 @@ no framework. Adding a dependency means adding a property there and nothing else
   llama-cpp-python version but compiles it.
 - **Models are pinned by commit and SHA-256** in `model_configs.py`. Update both with `filename`.
 - **The CPU image installs llama-cpp-python from the project's own wheel index,**
-  `--only-binary`. A PyPI source build of 0.3.35 links its ggml shared objects without
+  `--no-build-package`. A PyPI source build of 0.3.35 links its ggml shared objects without
   libstdc++, so they fail to `dlopen` with an undefined C++ ABI symbol. The GPU image
   builds from source (CUDA 13 has no published wheel) and passes `-lstdc++` explicitly, plus
   `GGML_NATIVE=OFF` so the binary does not depend on the build host's CPU.
@@ -107,6 +108,9 @@ A merge to `master` does **not** publish. The auto-merge workflow enables auto-m
 - publish a GitHub release, or push a `v*` tag with your own credentials: also tags
   `:X.Y.Z-cpu` and `:X.Y-cpu`
 - or `gh workflow run publish.yml --ref master`: refreshes `:cpu` and `:gpu` only
+
+The GPU job took 92 minutes for v3.5.0. Each image gets an SBOM and a signed provenance:
+`gh attestation verify oci://ghcr.io/kekzl/promptmill:gpu -R kekzl/PromptMill`.
 
 Branch protection on `master` requires the status check contexts `Code Quality`, `Tests`
 and `Docker Build`, matched by job **name**. The test matrix reports one context per Python
