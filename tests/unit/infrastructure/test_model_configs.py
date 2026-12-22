@@ -1,5 +1,7 @@
 """Tests for the VRAM model tiers."""
 
+import re
+
 import pytest
 
 from promptmill.infrastructure.config.model_configs import (
@@ -47,6 +49,15 @@ class TestTierIntegrity:
         for key in ("24gb_vram", "32gb_vram"):
             assert MODEL_CONFIGS[key].repo_id != MODEL_CONFIGS["16gb_vram"].repo_id
             assert "24B" in MODEL_CONFIGS[key].repo_id
+
+    def test_downloads_are_pinned(self) -> None:
+        """A branch name or a missing digest would accept a replaced file."""
+        for model in get_all_models():
+            assert re.fullmatch(r"[0-9a-f]{40}", model.revision or "")
+            assert re.fullmatch(r"[0-9a-f]{64}", model.sha256 or "")
+        assert len({m.sha256 for m in get_all_models()}) == len(
+            {m.filename for m in get_all_models()}
+        )
 
     def test_only_cpu_tier_runs_on_cpu(self) -> None:
         """Every GPU tier offloads all layers."""

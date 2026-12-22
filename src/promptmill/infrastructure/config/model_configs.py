@@ -2,7 +2,8 @@
 
 All tiers run Dolphin 3.0 (uncensored). ``vram_required`` is weights plus the
 KV cache at the configured context length, not weights alone. The chat
-template comes from the GGUF itself (``chat_format=None``).
+template comes from the GGUF itself (``chat_format=None``). ``revision`` and
+``sha256`` pin the exact file; update both when changing ``filename``.
 """
 
 from promptmill.domain.entities.model import Model
@@ -18,7 +19,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=0,  # CPU only
         description="Dolphin 3.0 1B Q8 - Uncensored, lightweight",
         vram_required="~1.5GB",
-        revision="main",
+        revision="617f94be9dfb802a3fa0ec64b12d7d085482a308",
+        sha256="86c649e38e27f9bb492daab07b49093997d369d3c91cc1648414688917ceac4d",
     ),
     "4gb_vram": Model(
         key="4gb_vram",
@@ -29,7 +31,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=-1,  # All layers on GPU
         description="Dolphin 3.0 3B Q4_K_M - Uncensored, good balance",
         vram_required="~2.5GB",
-        revision="main",
+        revision="ac6b1ee98e3864ebd5998216f800a07d74b166b5",
+        sha256="5d6d02eeefa1ab5dbf23f97afdf5c2c95ad3d946dc3b6e9ab72e6c1637d54177",
     ),
     "6gb_vram": Model(
         key="6gb_vram",
@@ -40,7 +43,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=-1,
         description="Dolphin 3.0 3B Q8 - Uncensored, high quality",
         vram_required="~4GB",
-        revision="main",
+        revision="ac6b1ee98e3864ebd5998216f800a07d74b166b5",
+        sha256="d7a51f65ebd35e7e7da5632274183c9b54f38330e015a6c73adca0bf3523fdae",
     ),
     "8gb_vram": Model(
         key="8gb_vram",
@@ -51,7 +55,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=-1,
         description="Dolphin 3.0 8B Q4_K_M - Uncensored, excellent",
         vram_required="~6GB",
-        revision="main",
+        revision="a6274707ba8c5f12d4521eabbce1b318bb2f27f5",
+        sha256="268390e07edd407ad93ea21a868b7ae995b5950e01cad0db9e1802ae5049d405",
     ),
     "12gb_vram": Model(
         key="12gb_vram",
@@ -62,7 +67,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=-1,
         description="Dolphin 3.0 8B Q6_K_L - Uncensored, premium",
         vram_required="~8GB",
-        revision="main",
+        revision="a6274707ba8c5f12d4521eabbce1b318bb2f27f5",
+        sha256="c4467663657bede7468585c2963f7b5be68b267d2c7bea25cf558ac16ae8f74d",
     ),
     "16gb_vram": Model(
         key="16gb_vram",
@@ -73,7 +79,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=-1,
         description="Dolphin 3.0 8B Q8 - Uncensored, maximum quality",
         vram_required="~10GB",
-        revision="main",
+        revision="a6274707ba8c5f12d4521eabbce1b318bb2f27f5",
+        sha256="9461345d22b4e2b41939821613f3fd631e019e5364c0d4332fc88983b4ba0df3",
     ),
     "24gb_vram": Model(
         key="24gb_vram",
@@ -84,7 +91,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=-1,
         description="Dolphin 3.0 Mistral 24B Q4_K_M, 32K context - Uncensored, large model",
         vram_required="~21GB",
-        revision="main",
+        revision="e06c915c2847a92c183407f4b5b9efb51af882a1",
+        sha256="6f193bbf98628140194df257c7466e2c6f80a7ef70a6ebae26c53b2f2ef21994",
     ),
     "32gb_vram": Model(
         key="32gb_vram",
@@ -95,7 +103,8 @@ MODEL_CONFIGS: dict[str, Model] = {
         n_gpu_layers=-1,
         description="Dolphin 3.0 Mistral 24B Q6_K_L, 32K context - Uncensored, maximum quality",
         vram_required="~25GB",
-        revision="main",
+        revision="e06c915c2847a92c183407f4b5b9efb51af882a1",
+        sha256="19341028840a9636c287ebe847f7e340eb6ebbd2fb5831db66e41070ec5417d8",
     ),
 }
 

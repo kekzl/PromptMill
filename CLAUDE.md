@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**PromptMill** (v3.4.1) - a self-contained Gradio web UI plus REST API that generates
+**PromptMill** (v3.5.0) - a self-contained Gradio web UI plus REST API that generates
 optimized prompts for image, video, audio, 3D and creative-writing targets. 169 prompt
 templates across those five categories; the model that writes them is picked automatically
 from the GPU's VRAM.
@@ -78,10 +78,18 @@ no framework. Adding a dependency means adding a property there and nothing else
   Thresholds live once in `select_model_by_vram` (`model_configs.py`); the use case calls it.
 - **UI state is per session.** Examples and history live in `gr.State`, never in the
   `GradioApp` instance, which is shared across all browsers.
+- **`SecurityMiddleware` is the only access control** (`presentation/security.py`): password,
+  host allowlist, cross-site block, body limit. Gradio's `api_visibility="private"` only unlists
+  a handler, it stays callable by name.
+- **Dependencies are locked in `uv.lock`,** all three Dockerfiles install from it. After a change in
+  `pyproject.toml` run `uv lock`, CI uses `--locked`. The GPU image takes the locked
+  llama-cpp-python version but compiles it.
+- **Models are pinned by commit and SHA-256** in `model_configs.py`. Update both with `filename`.
 - **The CPU image installs llama-cpp-python from the project's own wheel index,**
   `--only-binary`. A PyPI source build of 0.3.35 links its ggml shared objects without
   libstdc++, so they fail to `dlopen` with an undefined C++ ABI symbol. The GPU image
-  builds from source (CUDA 13 has no published wheel) and passes `-lstdc++` explicitly.
+  builds from source (CUDA 13 has no published wheel) and passes `-lstdc++` explicitly, plus
+  `GGML_NATIVE=OFF` so the binary does not depend on the build host's CPU.
 - **`libgomp1` is required in the GPU runtime stage.** The CUDA runtime base image has no
   OpenMP runtime, but ggml links against it.
 - **A broken inference runtime is invisible until generation.** `llama_cpp` is imported

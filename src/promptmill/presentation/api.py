@@ -18,7 +18,7 @@ from promptmill.application.services.model_service import ModelService
 from promptmill.application.services.prompt_service import PromptService
 from promptmill.domain.entities.model import Model
 from promptmill.domain.entities.role import RoleCategory
-from promptmill.domain.exceptions import PromptMillError
+from promptmill.domain.exceptions import PromptMillError, ServiceBusyError
 from promptmill.domain.ports.role_repository_port import RoleRepositoryPort
 from promptmill.domain.value_objects.prompt_request import (
     MAX_INPUT_LENGTH,
@@ -34,6 +34,12 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_TEMPERATURE = 0.7
 DEFAULT_MAX_TOKENS = 256
+
+
+def _unavailable(error: PromptMillError) -> HTTPException:
+    """Map a failed generation to a 503, with Retry-After when it is only busy."""
+    headers = {"Retry-After": "30"} if isinstance(error, ServiceBusyError) else None
+    return HTTPException(status_code=503, detail=str(error), headers=headers)
 
 
 class GenerateRequest(BaseModel):
@@ -201,7 +207,7 @@ def create_api_router(
             content = "".join(prompt_service.generate(request, model))
         except PromptMillError as e:
             logger.exception("API generation failed")
-            raise HTTPException(status_code=503, detail=str(e)) from e
+            raise _unavailable(e) from e
 
         result = PromptGenerationResult(
             content=content,
@@ -229,7 +235,7 @@ def create_api_router(
             first = next(stream, "")
         except PromptMillError as e:
             logger.exception("API stream failed before first chunk")
-            raise HTTPException(status_code=503, detail=str(e)) from e
+            raise _unavailable(e) from e
 
         def chunks() -> Iterator[str]:
             try:

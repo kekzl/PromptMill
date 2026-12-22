@@ -59,12 +59,12 @@ docker compose --profile cpu up -d    # CPU only
 Or without cloning anything, straight from the published image:
 
 ```bash
-docker run -d --name promptmill -p 7610:7610 \
+docker run -d --name promptmill -p 127.0.0.1:7610:7610 \
   -v promptmill-models:/app/models \
   ghcr.io/kekzl/promptmill:cpu
 
 # GPU (needs nvidia-container-toolkit)
-docker run -d --name promptmill --gpus all -p 7610:7610 \
+docker run -d --name promptmill --gpus all -p 127.0.0.1:7610:7610 \
   -v promptmill-models:/app/models \
   ghcr.io/kekzl/promptmill:gpu
 ```
@@ -80,9 +80,15 @@ Open **http://localhost:7610** - API docs at **http://localhost:7610/docs**.
 | Image | Base | Use |
 |:------|:-----|:----|
 | `ghcr.io/kekzl/promptmill:cpu` | `python:3.14-slim-trixie` | No GPU required |
-| `ghcr.io/kekzl/promptmill:gpu` | `nvidia/cuda:13.4.1-ubuntu26.04` | NVIDIA GPU, CUDA offload |
+| `ghcr.io/kekzl/promptmill:gpu` | `nvidia/cuda:13.5.0-ubuntu26.04` | NVIDIA GPU, CUDA offload |
 
-Version-pinned tags follow releases: `ghcr.io/kekzl/promptmill:3.4.1-cpu`.
+Version-pinned tags follow releases: `ghcr.io/kekzl/promptmill:3.5.0-cpu`.
+
+Images carry an SBOM and a signed build provenance:
+
+```bash
+gh attestation verify oci://ghcr.io/kekzl/promptmill:cpu -R kekzl/PromptMill
+```
 
 ### Building from source
 
@@ -212,7 +218,7 @@ Health response:
 ```json
 {
   "status": "healthy",
-  "version": "3.4.1",
+  "version": "3.5.0",
   "model_loaded": false,
   "model_path": null,
   "roles_count": 169,
@@ -236,6 +242,9 @@ The UI overrides both: pick any tier, and set GPU layers manually (changing it r
 | Variable | Default | Description |
 |:---------|:--------|:------------|
 | `PROMPTMILL_PORT` | `7610` | Host port published by docker compose |
+| `PROMPTMILL_BIND` | `127.0.0.1` | Host address published by docker compose, `0.0.0.0` for the network |
+| `PROMPTMILL_PASSWORD` | empty | Password for UI, API and docs. Browser: any user name. Scripts: `Authorization: Bearer <password>` |
+| `ALLOWED_HOSTS` | empty | Comma-separated host names to answer to (DNS rebinding protection). `localhost` always works |
 | `SERVER_HOST` | `127.0.0.1` (`0.0.0.0` in the images) | Server bind address |
 | `SERVER_PORT` | `7610` | Port the app listens on |
 | `MODELS_DIR` | `/app/models` | Directory for model storage |
@@ -243,7 +252,9 @@ The UI overrides both: pick any tier, and set GPU layers manually (changing it r
 
 Copy `.env.example` to `.env` to set them for docker compose.
 
-> **Security Note**: Outside Docker the default `127.0.0.1` only allows local access. The container images bind `0.0.0.0` because a container port is only reachable through `-p` anyway. Put a reverse proxy in front for anything public.
+> **Security Note**: PromptMill is reachable from the local machine only, both outside Docker and through docker compose. To use it from other devices, set `PROMPTMILL_BIND=0.0.0.0` together with `PROMPTMILL_PASSWORD`. Put an HTTPS reverse proxy in front for anything public, see [SECURITY.md](SECURITY.md).
+>
+> **Upgrading from 3.4 or older**: docker compose used to publish on all interfaces. Set `PROMPTMILL_BIND=0.0.0.0` to keep network access.
 
 ---
 

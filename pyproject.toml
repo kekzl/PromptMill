@@ -1,6 +1,6 @@
 [project]
 name = "promptmill"
-version = "3.4.1"
+version = "3.5.0"
 description = "AI-powered prompt generator for video, image, and creative content"
 readme = "README.md"
 license = { text = "MIT" }
@@ -31,19 +31,19 @@ classifiers = [
 ]
 
 dependencies = [
-    "gradio>=6.28.0,<7.0.0",
-    "huggingface_hub>=1.32.0,<3.0.0",
-    "llama-cpp-python>=0.3.35,<1.0.0",
-    "pydantic>=2.13.0,<3.0.0",
+    "gradio>=6.34.0,<7.0.0",
+    "huggingface_hub>=2.8.0,<3.0.0",
+    "llama-cpp-python>=0.3.38,<1.0.0",
+    "pydantic>=2.14.4,<3.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "ruff>=0.16.8",
-    "mypy>=2.3.1",
-    "pytest>=9.1.1",
+    "ruff>=0.17.8",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "httpx2>=2.13.0",
+    "httpx2>=2.18.1",
 ]
 
 [project.urls]

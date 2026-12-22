@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from threading import Lock, RLock, Timer
+from threading import BoundedSemaphore, Lock, RLock, Timer
 from typing import TYPE_CHECKING
+
+from promptmill.domain.exceptions import ServiceBusyError
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -35,6 +37,7 @@ class PromptService:
     unload_model_use_case: UnloadModelUseCase
     models_dir: Path
     unload_delay_seconds: int = 10
+    max_pending: int = 8
 
     _current_model: Model | None = None
     _unload_timer: Timer | None = None
@@ -42,6 +45,12 @@ class PromptService:
     # Serializes load + stream: one llama.cpp context, not thread-safe.
     # Plain Lock, since Gradio may resume a generator on another thread.
     _generation_lock: Lock = field(default_factory=Lock)
+    # Every waiter blocks a server thread; unbounded, they starve /health.
+    _slots: BoundedSemaphore = field(init=False)
+
+    def __post_init__(self) -> None:
+        """Size the queue of running plus waiting generations."""
+        self._slots = BoundedSemaphore(self.max_pending)
 
     def generate(
         self,
@@ -64,15 +73,23 @@ class PromptService:
 
         Yields:
             Text chunks as they are generated.
+
+        Raises:
+            ServiceBusyError: If ``max_pending`` generations are already queued.
         """
-        with self._generation_lock:
-            self._cancel_unload_timer()
-            try:
-                self.load_model_use_case.execute(model, self.models_dir, n_gpu_layers_override)
-                self._current_model = model
-                yield from self.generate_prompt_use_case.execute(request)
-            finally:
-                self._schedule_unload()
+        if not self._slots.acquire(blocking=False):
+            raise ServiceBusyError
+        try:
+            with self._generation_lock:
+                self._cancel_unload_timer()
+                try:
+                    self.load_model_use_case.execute(model, self.models_dir, n_gpu_layers_override)
+                    self._current_model = model
+                    yield from self.generate_prompt_use_case.execute(request)
+                finally:
+                    self._schedule_unload()
+        finally:
+            self._slots.release()
 
     def _schedule_unload(self) -> None:
         """Schedule automatic model unload after delay."""

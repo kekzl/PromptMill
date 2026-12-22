@@ -17,6 +17,21 @@ class Settings:
     host: str = field(default_factory=lambda: os.environ.get("SERVER_HOST", "127.0.0.1"))
     port: int = field(default_factory=lambda: int(os.environ.get("SERVER_PORT", "7610")))
 
+    # Access control. Empty values disable the respective check.
+    password: str | None = field(
+        default_factory=lambda: os.environ.get("PROMPTMILL_PASSWORD") or None, repr=False
+    )
+    allowed_hosts: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            host.strip().lower()
+            for host in os.environ.get("ALLOWED_HOSTS", "").split(",")
+            if host.strip()
+        )
+    )
+
+    # Generations running or waiting before new ones are refused with a 503
+    max_pending: int = 8
+
     # Logging
     log_level: str = field(default_factory=lambda: os.environ.get("LOG_LEVEL", "INFO").upper())
 

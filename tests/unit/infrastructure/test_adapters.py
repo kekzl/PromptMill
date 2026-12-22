@@ -1,5 +1,6 @@
 """Tests for infrastructure adapters."""
 
+import hashlib
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -252,6 +253,34 @@ class TestHuggingFaceDownload:
             adapter.download_model(model, progress_callback=seen.append)
 
         assert seen == [1.0]
+
+    @pytest.mark.parametrize("content", [b"good", b"tampered"])
+    def test_download_checks_the_digest(self, tmp_path: Path, content: bytes) -> None:
+        """A file that differs from the pinned digest is removed, not loaded."""
+        model = Model(
+            key="test",
+            name="Test",
+            repo_id="test/repo",
+            filename="test.gguf",
+            context_length=4096,
+            n_gpu_layers=-1,
+            description="Test",
+            vram_required="~1GB",
+            sha256=hashlib.sha256(b"good").hexdigest(),
+        )
+        adapter = HuggingFaceAdapter(tmp_path)
+        path = tmp_path / model.filename
+        path.write_bytes(content)
+
+        with patch("huggingface_hub.hf_hub_download", autospec=True) as download:
+            download.return_value = str(path)
+            if content == b"good":
+                assert adapter.download_model(model) == path
+            else:
+                with pytest.raises(ModelDownloadError, match="checksum mismatch"):
+                    adapter.download_model(model)
+
+        assert path.exists() is (content == b"good")
 
     def test_download_failure_is_wrapped(self, tmp_path: Path) -> None:
         """Transport errors surface as ModelDownloadError."""

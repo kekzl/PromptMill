@@ -36,6 +36,13 @@ class ModelNotLoadedError(DomainError):
         super().__init__("No model is currently loaded")
 
 
+class ServiceBusyError(DomainError):
+    """Raised when too many generations are already waiting."""
+
+    def __init__(self) -> None:
+        super().__init__("Too many generations are waiting, try again later")
+
+
 class InfrastructureError(PromptMillError):
     """Base exception for infrastructure layer errors."""
 

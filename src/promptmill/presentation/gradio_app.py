@@ -24,6 +24,7 @@ from promptmill.domain.value_objects.prompt_result import PromptGenerationResult
 from promptmill.presentation import history as hist
 from promptmill.presentation.api import create_api_router
 from promptmill.presentation.examples import examples_for
+from promptmill.presentation.security import SecurityMiddleware
 from promptmill.presentation.theme import create_theme
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,9 @@ ALL_CATEGORIES = "All"
 
 # Number of example buttons rendered, split across two rows.
 EXAMPLE_BUTTON_COUNT = 6
+
+# UI events waiting before Gradio refuses new ones.
+UI_QUEUE_SIZE = 32
 
 # Custom CSS for improved dropdown contrast.
 # Uses stable, role-based selectors instead of Gradio's build-specific hashed
@@ -79,6 +83,8 @@ class GradioApp:
     assets_dir: Path
     gpu_info: GPUInfo | None
     default_model: Model
+    password: str | None = None
+    allowed_hosts: tuple[str, ...] = ()
 
     _app: gr.Blocks | None = None
 
@@ -106,7 +112,7 @@ class GradioApp:
 
         # In Gradio 6 the ``theme`` and ``css`` parameters moved off the Blocks
         # constructor and are supplied at mount/launch time instead.
-        app = gr.Blocks(title="PromptMill")
+        app = gr.Blocks(title="PromptMill", analytics_enabled=False)
         with app:
             # Session state: examples for the active target, and the prompt
             # history. Both are per-browser-session, never server-global.
@@ -279,6 +285,8 @@ class GradioApp:
                 models_status=models_status,
             )
 
+        app.queue(max_size=UI_QUEUE_SIZE, api_open=False)
+
         self._app = app
         return app
 
@@ -311,9 +319,13 @@ class GradioApp:
     ) -> None:
         """Set up all event handlers for the UI."""
 
+        # api_visibility="private" only unlists a handler, it stays callable by name.
+        # Access control is SecurityMiddleware.
+
         # Category filter narrows the target list and re-seeds the examples.
         category_filter.change(
             fn=self._on_category_change,
+            api_visibility="private",
             inputs=[category_filter],
             outputs=[role_dropdown, role_info, examples_state, *example_buttons],
         )
@@ -321,6 +333,7 @@ class GradioApp:
         # Target change refreshes the description and the example set.
         role_dropdown.change(
             fn=self._on_role_change,
+            api_visibility="private",
             inputs=[role_dropdown],
             outputs=[role_info, examples_state, *example_buttons],
         )
@@ -328,6 +341,7 @@ class GradioApp:
         # Model change refreshes the description and the GPU layer default.
         model_dropdown.change(
             fn=self._on_model_change,
+            api_visibility="private",
             inputs=[model_dropdown],
             outputs=[model_info, n_gpu_layers],
         )
@@ -337,6 +351,7 @@ class GradioApp:
         for index, button in enumerate(example_buttons):
             button.click(
                 fn=lambda texts, i=index: self._example_text(texts, i),
+                api_visibility="private",
                 inputs=[examples_state],
                 outputs=user_idea,
             )
@@ -353,45 +368,54 @@ class GradioApp:
         for trigger in (generate_btn.click, user_idea.submit):
             trigger(
                 fn=self._generate_prompt,
+                api_visibility="private",
                 inputs=generation_inputs,
                 outputs=output,
             ).success(
                 fn=self._record_generation,
+                api_visibility="private",
                 inputs=[history_state, user_idea, role_dropdown, model_dropdown, output],
                 outputs=[history_state, history_dropdown, output_stats],
             )
 
         restore_btn.click(
             fn=self._restore_history,
+            api_visibility="private",
             inputs=[history_state, history_dropdown],
             outputs=[user_idea, role_dropdown, output, output_stats],
         )
 
         clear_history_btn.click(
             fn=self._clear_history,
+            api_visibility="private",
             outputs=[history_state, history_dropdown],
         )
 
         # Model management
         refresh_models_btn.click(
             fn=self._refresh_models_list,
+            api_visibility="private",
             outputs=[models_status, model_to_delete, delete_one_btn, cleanup_result],
         )
 
         delete_one_btn.click(
             fn=self._delete_one_model,
+            api_visibility="private",
             inputs=[model_to_delete],
             outputs=[cleanup_result],
         ).then(
             fn=self._refresh_models_list,
+            api_visibility="private",
             outputs=[models_status, model_to_delete, delete_one_btn, cleanup_result],
         )
 
         delete_all_btn.click(
             fn=self._delete_all_models,
+            api_visibility="private",
             outputs=[cleanup_result],
         ).then(
             fn=self._refresh_models_list,
+            api_visibility="private",
             outputs=[models_status, model_to_delete, delete_one_btn, cleanup_result],
         )
 
@@ -809,6 +833,12 @@ class GradioApp:
             path="/",
             theme=create_theme(),
             css=CUSTOM_CSS,
+            footer_links=["gradio", "settings"],
+        )
+        mounted.add_middleware(
+            SecurityMiddleware,
+            password=self.password,
+            allowed_hosts=self.allowed_hosts,
         )
         return mounted
 
@@ -822,4 +852,4 @@ class GradioApp:
         fastapi_app = self.create_fastapi_app()
 
         logger.info(f"Starting server on {host}:{port}")
-        uvicorn.run(fastapi_app, host=host, port=port, log_level="info")
+        uvicorn.run(fastapi_app, host=host, port=port, log_level="info", server_header=False)
