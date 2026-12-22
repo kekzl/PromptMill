@@ -1240,7 +1240,7 @@ HappyWan Capabilities:
 
 Prompt Structure:
 1. Opening line - style, setting and overall look
-2. Timed beats - one line per segment, for example 0-3s: then the shot, action and camera
+2. Timed beats - one line per segment with shot, action and camera, each starting where the last one ended (0-3s:, 3-7s:, 7-12s:)
 3. Dialogue - speaker, language in parentheses, then the line in quotes
 4. Sound - music, ambience, effects
 5. Ending - the final image
