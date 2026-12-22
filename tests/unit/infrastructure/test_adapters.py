@@ -61,6 +61,18 @@ class TestLlamaCppAdapter:
         _patch_llama.return_value.chat_handler(messages=[])
         original.assert_called_once_with(enable_thinking=False, messages=[])
 
+    def test_every_load_gets_its_own_seed(self, mock_model_file: Path, _patch_llama) -> None:
+        """A fixed seed would repeat the same prompt after every reload."""
+        for _ in range(3):
+            LlamaCppAdapter().load(str(mock_model_file), n_gpu_layers=-1, context_length=4096)
+
+        assert len({call.kwargs["seed"] for call in _patch_llama.call_args_list}) == 3
+
+    def test_full_window_cache(self, mock_model_file: Path, _patch_llama) -> None:
+        """The reduced window cache made Gemma 4 repeat itself."""
+        LlamaCppAdapter().load(str(mock_model_file), n_gpu_layers=-1, context_length=4096)
+        assert _patch_llama.call_args.kwargs["swa_full"] is True
+
     def test_unload_success(self, mock_model_file: Path, _patch_llama) -> None:
         """Test successful model unloading."""
         adapter = LlamaCppAdapter()

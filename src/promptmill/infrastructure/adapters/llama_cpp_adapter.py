@@ -3,6 +3,7 @@
 import functools
 import gc
 import logging
+import secrets
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, override
@@ -184,9 +185,13 @@ class LlamaCppAdapter(LLMPort):
                 n_gpu_layers=n_gpu_layers,
                 n_batch=self._batch_size,
                 chat_format=effective_chat_format,
-                # Smaller KV cache for Gemma's sliding window, same output quality.
                 flash_attn=True,
-                swa_full=False,
+                # Keep the full window cache: with swa_full=False Gemma 4 Q5 fell into
+                # word loops in 12 of 44 runs, against 0 of 52 with it.
+                swa_full=True,
+                # The library default is one fixed seed, so every reload would repeat
+                # the same prompt for the same input.
+                seed=secrets.randbelow(2**32 - 1) + 1,
                 verbose=False,
             )
             # Qwen and Gemma templates think by default, which would end up in the
