@@ -180,8 +180,8 @@ PromptMill automatically selects a tier based on detected VRAM. All tiers are **
 | 4GB | Qwen 3.5 2B Q8 | 8K | ~3.1GB | ⭐⭐ |
 | 6GB | Qwen 3.5 4B Q6_K | 8K | ~4.6GB | ⭐⭐⭐ |
 | 8GB | Qwen 3.5 9B Q4_K_M | 8K | ~6.1GB | ⭐⭐⭐⭐ |
-| 12GB | Gemma 4 12B Q5_K_M | 8K | ~9.7GB | ⭐⭐⭐⭐ |
-| 16GB | Gemma 4 12B Q8 | 16K | ~13.7GB | ⭐⭐⭐⭐⭐ |
+| 12GB | Qwen 3.5 9B Q8 | 8K | ~9.3GB | ⭐⭐⭐⭐ |
+| 16GB | Gemma 4 12B Q6_K | 8K | ~12.9GB | ⭐⭐⭐⭐⭐ |
 | 24GB | Qwen 3.8 27B Q4_K | 32K | ~18.1GB | ⭐⭐⭐⭐⭐ |
 | 32GB+ | Qwen 3.8 27B Q6_K | 32K | ~23.1GB | ⭐⭐⭐⭐⭐ |
 

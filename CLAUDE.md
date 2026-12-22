@@ -76,7 +76,7 @@ no framework. Adding a dependency means adding a property there and nothing else
 - **Thinking is switched off in the adapter.** Qwen and Gemma templates think by default, so `load()` binds
   `enable_thinking=False` to the chat handler. Without it, thoughts end up in the prompt.
 - **Replaced model files go into `RETIRED_FILES`** (`model_configs.py`), so **Delete All** can remove them.
-- **Context grows with the tier** (8K up to 32K on 24GB and 32GB). `vram_required` is
+- **Context grows with the tier** (8K, 32K on 24GB and 32GB). `vram_required` is
   measured on the GPU at that context, so measure again when a file or context length changes.
 - Model selection is by VRAM tier, 8 uncensored builds from 2B to 27B
   (Qwen 3.5, Gemma 4, Qwen 3.8).
