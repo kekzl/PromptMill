@@ -22,6 +22,7 @@ class Model:
         vram_required: Approximate VRAM requirement string, weights plus KV cache
             at the configured context length.
         revision: Git revision (commit hash) for reproducible downloads.
+        sha256: Expected digest of the file, checked after the download.
         chat_format: llama.cpp chat template name override. None uses the
             template embedded in the GGUF; a wrong override silently produces
             garbage output.
@@ -36,6 +37,7 @@ class Model:
     description: str
     vram_required: str
     revision: str | None = None
+    sha256: str | None = None
     chat_format: str | None = None
 
     def get_local_path(self, models_dir: Path) -> Path:

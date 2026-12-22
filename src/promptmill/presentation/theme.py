@@ -13,7 +13,9 @@ def create_theme() -> gr.themes.Base:
         primary_hue=gr.themes.colors.violet,
         secondary_hue=gr.themes.colors.zinc,
         neutral_hue=gr.themes.colors.zinc,
-        font=gr.themes.GoogleFont("Inter"),
+        # Local fonts only: a GoogleFont would make every browser contact Google.
+        font=["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        font_mono=["ui-monospace", "Consolas", "monospace"],
     ).set(
         # Background colors - rich dark
         body_background_fill="#0f0f12",

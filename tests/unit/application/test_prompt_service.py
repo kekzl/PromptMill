@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from promptmill.application.services.prompt_service import PromptService
+from promptmill.domain.exceptions import ServiceBusyError
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -79,3 +80,26 @@ def test_failed_load_releases_lock(service: PromptService, sample_model: Model) 
         list(service.generate(MagicMock(), sample_model))
 
     assert list(service.generate(MagicMock(), sample_model)) == ["a", "b"]
+
+
+def test_full_queue_is_refused_and_recovers(tmp_path: Path, sample_model: Model) -> None:
+    generate = MagicMock()
+    generate.execute.side_effect = lambda _request: iter(["a", "b"])
+    svc = PromptService(
+        generate_prompt_use_case=generate,
+        load_model_use_case=MagicMock(),
+        unload_model_use_case=MagicMock(),
+        models_dir=tmp_path,
+        unload_delay_seconds=3600,
+        max_pending=1,
+    )
+    running = svc.generate(MagicMock(), sample_model)
+    next(running)
+
+    with pytest.raises(ServiceBusyError):
+        next(svc.generate(MagicMock(), sample_model))
+
+    # An abandoned stream frees its slot too.
+    running.close()
+    assert list(svc.generate(MagicMock(), sample_model)) == ["a", "b"]
+    svc._cancel_unload_timer()

@@ -1,11 +1,14 @@
 """Integration tests for the DI container and full system initialization."""
 
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
 # Skip all tests if gradio is not installed
 pytest.importorskip("gradio")
+
+from fastapi.testclient import TestClient
 
 from promptmill.container import Container
 from promptmill.domain.entities.role import RoleCategory
@@ -156,3 +159,32 @@ class TestRoleIntegration:
 
         expected = {"Midjourney", "FLUX", "DALL-E 3", "Stable Diffusion"}
         assert expected.issubset(role_names)
+
+
+class TestAccessControl:
+    """The environment settings reach the served application."""
+
+    def test_password_protects_ui_api_and_docs(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Everything but /health needs the configured password."""
+        monkeypatch.setenv("PROMPTMILL_PASSWORD", "secret")
+        monkeypatch.setenv("ALLOWED_HOSTS", " Mill.example , ")
+        settings = Settings(models_dir=tmp_path)
+        assert settings.allowed_hosts == ("mill.example",)
+        assert "secret" not in repr(settings)
+
+        app = Container(settings=settings).gradio_app.create_fastapi_app()
+        client = TestClient(app, base_url="http://mill.example")
+
+        for path in ("/", "/docs", "/openapi.json", "/api/targets", "/config"):
+            assert client.get(path).status_code == 401, path
+        assert client.get("/health").status_code == 200
+        auth = {"Authorization": "Bearer secret"}
+        assert client.get("/api/targets", headers=auth).status_code == 200
+
+    def test_ui_handlers_are_unlisted(self, tmp_path: Path) -> None:
+        """Gradio's API listing does not advertise model deletion."""
+        blocks = Container(settings=Settings(models_dir=tmp_path)).gradio_app.create()
+        assert blocks.fns
+        assert {fn.api_visibility for fn in blocks.fns.values()} == {"private"}

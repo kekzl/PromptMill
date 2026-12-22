@@ -4,43 +4,60 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 3.3.x   | :white_check_mark: |
-| < 3.3   | :x:                |
+| 3.5.x   | :white_check_mark: |
+| < 3.5   | :x:                |
 
 ## Security Considerations
 
 ### Network Binding
 
-By default, PromptMill binds to `127.0.0.1` (localhost only) for security. This prevents unauthorized network access.
+PromptMill is reachable from the local machine only by default: the app binds
+`127.0.0.1`, and docker compose publishes the container port on `127.0.0.1`.
+The images bind `0.0.0.0` inside the container, so with a plain `docker run` the
+`-p` mapping decides. Docker port mappings bypass ufw and firewalld.
 
-**For Docker/network deployment:**
-- Set `SERVER_HOST=0.0.0.0` to allow external connections
-- **Always use a reverse proxy** (nginx, traefik, caddy) for production
-- Configure SSL/HTTPS at the proxy level
-- Consider adding authentication at the proxy level
+To open it to a network, set `PROMPTMILL_BIND=0.0.0.0` and `PROMPTMILL_PASSWORD`.
+
+### Access Control
+
+| Check | Default | Setting |
+|:------|:--------|:--------|
+| Password for UI, API and docs (Basic or Bearer) | off | `PROMPTMILL_PASSWORD` |
+| Host allowlist against DNS rebinding | off | `ALLOWED_HOSTS` |
+| State-changing requests from other websites are refused | on | - |
+| Request bodies over 1 MiB or without a declared size are refused | on | - |
+| At most 8 generations running or waiting, then 503 | on | - |
+
+`/health` is always public. It reports version, model path and disk usage.
+
+Without a password, anyone who can reach the port can generate prompts, trigger
+model downloads and delete downloaded models. The password is sent with every
+request, so use HTTPS on untrusted networks. There is no lockout after failed
+attempts: use a long random password, and rate limiting in the reverse proxy.
+
+A reverse proxy must pass the original host name as `Host` or
+`X-Forwarded-Host`, otherwise browser requests can be refused as cross-site.
 
 ### Container Security
 
 The Docker images:
-- Run as non-root user (`promptmill`, UID 1000)
-- Have health checks enabled
-- Bind `0.0.0.0` inside the container only; the port is reachable solely through
-  an explicit `-p` mapping
-- Pin the CUDA base image to a patch version; the CPU base tracks
-  `python:3.14-slim-trixie`
+- Run as non-root user (`promptmill`, UID 1000) that can only write to the model volume
+- Install exact, hash-checked versions from `uv.lock`
+- Carry an SBOM and a signed build provenance
 
-### HTTP API
-
-`/api/generate` and `/api/generate/stream` are **unauthenticated**. Anyone who can
-reach the port can trigger inference and, on first use, a model download. Treat the
-port as trusted-network only, or put authentication in the reverse proxy.
+docker compose also drops all capabilities, forbids privilege escalation and
+limits the process count. The CPU service runs on a read-only root filesystem.
 
 ### Model Downloads
 
-Models are downloaded from Hugging Face Hub:
-- All downloads use HTTPS
-- Models are cached locally after first download
-- No authentication required for public models
+Models are downloaded from Hugging Face Hub over HTTPS, pinned to a commit. The
+SHA-256 digest is checked after the download, and a file that differs is deleted.
+Files that were already in the volume are not checked again.
+
+### Privacy
+
+Gradio analytics and Hugging Face telemetry are turned off, and no web fonts are
+loaded. `/docs` is the exception: Swagger UI loads its assets from a CDN.
 
 ### Input Validation
 
@@ -66,11 +83,9 @@ We aim to respond within 48 hours and will work with you to address the issue.
 
 ## Security Best Practices
 
-When deploying PromptMill:
+When opening PromptMill to a network:
 
-1. **Use a reverse proxy** for production deployments
-2. **Enable HTTPS** via your reverse proxy
-3. **Add authentication at the proxy**: the API has none of its own
-4. **Keep Docker images updated** for security patches
-5. **Limit network access** to trusted users
-6. **Monitor resource usage**: generation is CPU/GPU bound and unthrottled
+1. **Set `PROMPTMILL_PASSWORD`** to a long random value
+2. **Use an HTTPS reverse proxy** and set `ALLOWED_HOSTS` to its host name
+3. **Keep Docker images updated** for security patches
+4. **Limit network access** to trusted users

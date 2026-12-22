@@ -18,7 +18,8 @@ services:
     container_name: promptmill-gpu
     profiles: ["gpu"]
     ports:
-      - "${PROMPTMILL_PORT:-7610}:7610"
+      # Loopback only: Docker port mappings bypass ufw and firewalld rules.
+      - "${PROMPTMILL_BIND:-127.0.0.1}:${PROMPTMILL_PORT:-7610}:7610"
     volumes:
       - promptmill-models:/app/models
     env_file:
@@ -30,6 +31,9 @@ services:
       # breaking the port mapping.
       SERVER_PORT: 7610
     restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7610/health')"]
       interval: 30s
@@ -50,7 +54,8 @@ services:
     container_name: promptmill-cpu
     profiles: ["cpu"]
     ports:
-      - "${PROMPTMILL_PORT:-7610}:7610"
+      # Loopback only: Docker port mappings bypass ufw and firewalld rules.
+      - "${PROMPTMILL_BIND:-127.0.0.1}:${PROMPTMILL_PORT:-7610}:7610"
     volumes:
       - promptmill-models:/app/models
     env_file:
@@ -62,6 +67,11 @@ services:
       # breaking the port mapping.
       SERVER_PORT: 7610
     restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    read_only: true
+    tmpfs: [/tmp]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7610/health')"]
       interval: 30s

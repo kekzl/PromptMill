@@ -1,6 +1,7 @@
 """HuggingFace Hub adapter implementing ModelRepositoryPort."""
 
 import contextlib
+import hashlib
 import logging
 import shutil
 from collections.abc import Callable
@@ -81,6 +82,7 @@ class HuggingFaceAdapter(ModelRepositoryPort):
             )
 
             result_path = Path(local_path)
+            self._verify(model, result_path)
             logger.info(f"Model downloaded: {result_path}")
 
             if progress_callback:
@@ -91,6 +93,21 @@ class HuggingFaceAdapter(ModelRepositoryPort):
         except Exception as e:
             logger.error(f"Download failed: {e}")
             raise ModelDownloadError(model.name, str(e)) from e
+
+    @staticmethod
+    def _verify(model: Model, path: Path) -> None:
+        """Compare the file with the pinned digest and remove it on mismatch.
+
+        Raises:
+            ValueError: If the digest differs.
+        """
+        if model.sha256 is None:
+            return
+        with path.open("rb") as f:
+            digest = hashlib.file_digest(f, "sha256").hexdigest()
+        if digest != model.sha256:
+            path.unlink()
+            raise ValueError(f"checksum mismatch: expected {model.sha256}, got {digest}")
 
     @override
     def delete_model(self, model: Model) -> bool:

@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from promptmill.domain.entities.model import Model
-from promptmill.domain.exceptions import GenerationError
+from promptmill.domain.exceptions import GenerationError, ServiceBusyError
 from promptmill.infrastructure.adapters.role_repository_adapter import RoleRepositoryAdapter
 from promptmill.presentation.api import create_api_router
 
@@ -158,6 +158,21 @@ class TestGenerate:
         response = client.post("/api/generate", json={"input": "idea", "target": target})
         assert response.json()["model"] == TEST_MODEL.name
         model_service.select_optimal_model.assert_not_called()
+
+    @pytest.mark.parametrize("path", ["/api/generate", "/api/generate/stream"])
+    def test_full_queue_is_503_with_retry_after(
+        self, client: TestClient, target: str, prompt_service: MagicMock, path: str
+    ) -> None:
+        """A full queue tells the client when to come back."""
+
+        def busy(*_a: object, **_k: object) -> Iterator[str]:
+            raise ServiceBusyError
+            yield ""
+
+        prompt_service.generate.side_effect = busy
+        response = client.post(path, json={"input": "idea", "target": target})
+        assert response.status_code == 503
+        assert int(response.headers["retry-after"]) > 0
 
     def test_generation_failure_is_503(
         self, client: TestClient, target: str, prompt_service: MagicMock

@@ -186,6 +186,7 @@ class Container:
             unload_model_use_case=self.unload_model_use_case,
             models_dir=self.settings.models_dir,
             unload_delay_seconds=self.settings.unload_delay_seconds,
+            max_pending=self.settings.max_pending,
         )
 
     @property
@@ -226,6 +227,8 @@ class Container:
             assets_dir=assets_dir,
             gpu_info=self.detected_gpu,
             default_model=self.default_model,
+            password=self.settings.password,
+            allowed_hosts=self.settings.allowed_hosts,
         )
 
     # =========================================================================

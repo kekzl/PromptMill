@@ -68,6 +68,7 @@ def main() -> None:
     default_model = container.default_model
     logger.info("Auto-selected model: %s", default_model.name)
     logger.info("Available roles: %d", container.role_repository.count())
+    logger.info("Password protection: %s", "on" if settings.password else "off")
     logger.info("Starting server on %s:%d", settings.host, settings.port)
 
     # Create and launch the Gradio app
