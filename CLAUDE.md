@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**PromptMill** (v3.5.0) - a self-contained Gradio web UI plus REST API that generates
-optimized prompts for image, video, audio, 3D and creative-writing targets. 169 prompt
+**PromptMill** (v3.6.0) - a self-contained Gradio web UI plus REST API that generates
+optimized prompts for image, video, audio, 3D and creative-writing targets. 194 prompt
 templates across those five categories; the model that writes them is picked automatically
 from the GPU's VRAM.
 
@@ -73,9 +73,13 @@ no framework. Adding a dependency means adding a property there and nothing else
   `ServiceBusyError`, a 503 in the API. Each waiter blocks a server thread.
 - **The chat template comes from the GGUF.** `Model.chat_format=None` lets llama.cpp use
   the embedded template; set it only as an override. A wrong template produces garbage silently, never a crash.
-- **Context grows with the tier** (4K up to 32K on 24GB and 32GB). `vram_required` is weights plus
+- **Thinking is switched off in the adapter.** Qwen and Gemma templates think by default, so `load()` binds
+  `enable_thinking=False` to the chat handler. Without it, thoughts end up in the prompt.
+- **Replaced model files go into `RETIRED_FILES`** (`model_configs.py`), so **Delete All** can remove them.
+- **Context grows with the tier** (8K up to 32K on 24GB and 32GB). `vram_required` is weights plus
   KV cache at that context, so it must be recomputed when a context length changes.
-- Model selection is by VRAM tier, 8 uncensored Dolphin 3.0 variants from 1B to 24B.
+- Model selection is by VRAM tier, 8 uncensored builds from 2B to 27B
+  (Qwen 3.5, Gemma 4, Qwen 3.8).
   Thresholds live once in `select_model_by_vram` (`model_configs.py`); the use case calls it.
 - **UI state is per session.** Examples and history live in `gr.State`, never in the
   `GradioApp` instance, which is shared across all browsers.

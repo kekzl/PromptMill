@@ -52,6 +52,15 @@ class TestLlamaCppAdapter:
         assert adapter.is_loaded() is True
         assert adapter.get_loaded_model_path() == str(mock_model_file)
 
+    def test_thinking_is_switched_off(self, mock_model_file: Path, _patch_llama) -> None:
+        """The chat handler gets enable_thinking=False, or thoughts leak into prompts."""
+        original = _patch_llama.return_value.chat_handler
+        adapter = LlamaCppAdapter()
+        adapter.load(str(mock_model_file), n_gpu_layers=-1, context_length=4096)
+
+        _patch_llama.return_value.chat_handler(messages=[])
+        original.assert_called_once_with(enable_thinking=False, messages=[])
+
     def test_unload_success(self, mock_model_file: Path, _patch_llama) -> None:
         """Test successful model unloading."""
         adapter = LlamaCppAdapter()
@@ -199,6 +208,17 @@ class TestNvidiaSmiAdapter:
 
             adapter = NvidiaSmiAdapter()
             assert adapter.is_cuda_available() is False
+
+
+def test_delete_files_only_touches_the_given_names(tmp_path: Path) -> None:
+    """A user's own GGUF in the same folder survives."""
+    adapter = HuggingFaceAdapter(tmp_path)
+    for name in ("old.gguf", "mine.gguf"):
+        (tmp_path / name).touch()
+
+    assert adapter.find_files(["old.gguf", "absent.gguf"]) == ["old.gguf"]
+    assert adapter.delete_files(["old.gguf", "absent.gguf"]) == 1
+    assert [p.name for p in tmp_path.glob("*.gguf")] == ["mine.gguf"]
 
 
 class TestHuggingFaceDownload:

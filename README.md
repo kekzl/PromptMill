@@ -29,9 +29,9 @@ PromptMill is a self-contained web UI that runs **entirely locally** - no API ke
 <div align="center">
 <table>
 <tr>
-<td align="center"><b>169</b><br><sub>Prompt Targets</sub></td>
+<td align="center"><b>194</b><br><sub>Prompt Targets</sub></td>
 <td align="center"><b>8</b><br><sub>LLM Tiers</sub></td>
-<td align="center"><b>1B-24B</b><br><sub>Parameters</sub></td>
+<td align="center"><b>2B-27B</b><br><sub>Parameters</sub></td>
 <td align="center"><b>100%</b><br><sub>Local</sub></td>
 </tr>
 </table>
@@ -85,7 +85,7 @@ Open **http://localhost:7610** - API docs at **http://localhost:7610/docs**.
 | `ghcr.io/kekzl/promptmill:cpu` | `python:3.14-slim-trixie` | No GPU required |
 | `ghcr.io/kekzl/promptmill:gpu` | `nvidia/cuda:13.5.1-runtime-ubuntu26.04` | NVIDIA GPU, CUDA offload |
 
-Version-pinned tags follow releases: `ghcr.io/kekzl/promptmill:3.5.0-cpu`.
+Version-pinned tags follow releases: `ghcr.io/kekzl/promptmill:3.6.0-cpu`.
 
 Images carry an SBOM and a signed build provenance:
 
@@ -108,9 +108,9 @@ compiler. The GPU image compiles it against CUDA, which takes a while.
 ## ✨ Features
 
 - **Smart GPU Detection** - Automatically selects the best model for your VRAM
-- **8 LLM Tiers** - From 1B (CPU) to 24B parameters (24GB+ VRAM) using uncensored Dolphin models
-- **169 Specialized Targets** - Video (43), Image (40), Audio (26), 3D (26), Creative (34)
-- **Category Filter** - Narrow 169 targets down to one category, or type to search
+- **8 LLM Tiers** - From 2B (CPU) to 27B parameters (24GB+ VRAM) using uncensored Qwen and Gemma models
+- **194 Specialized Targets** - Video (52), Image (46), Audio (32), 3D (30), Creative (34)
+- **Category Filter** - Narrow 194 targets down to one category, or type to search
 - **Per-Category Examples** - The starter ideas match the selected target, not just video
 - **Session History** - The last 20 generations, restorable with their inputs
 - **REST API** - Generate prompts from scripts, streaming or buffered
@@ -134,7 +134,7 @@ compiler. The GPU image compiles it against CUDA, which takes a while.
 ### Target Selection
 <img src="assets/screenshot-models.png" alt="PromptMill target list filtered to Video" width="800">
 
-*Filter 169 targets by category, or type to search*
+*Filter 194 targets by category, or type to search*
 
 </div>
 
@@ -146,20 +146,20 @@ compiler. The GPU image compiles it against CUDA, which takes a while.
 <tr>
 <td width="50%">
 
-### 🎬 Video (43)
-Wan2.1, Wan2.2, Wan2.5, Hunyuan Video, Hunyuan Video 1.5, Runway Gen-3, Runway Gen-4.5, Kling AI, Kling 2.1, Kling 2.5, Kling Video O1, Pika Labs, Pika 2.1, Pika 2.2, Luma Dream Machine, Luma Ray2, Luma Ray3, Sora, Sora 2, Veo, Veo 3, Veo 3.1, Hailuo AI, Hailuo 02, Grok Imagine, Vidu Q1, Seedance, SkyReels V1, Mochi 1, CogVideoX, LTX Video, LTX-2, Open-Sora, MovieGen, Pyramid Flow, Allegro, Kling 3.0, Seedance 2.0, Wan 2.6, Hailuo 2.3, PixVerse V5, Midjourney Video, Runway Aleph
+### 🎬 Video (52)
+Wan2.1, Wan2.2, Wan2.5, Hunyuan Video, Hunyuan Video 1.5, Runway Gen-3, Runway Gen-4.5, Kling AI, Kling 2.1, Kling 2.5, Kling Video O1, Pika Labs, Pika 2.1, Pika 2.2, Luma Dream Machine, Luma Ray2, Luma Ray3, Sora, Sora 2, Veo, Veo 3, Veo 3.1, Hailuo AI, Hailuo 02, Grok Imagine, Vidu Q1, Seedance, SkyReels V1, Mochi 1, CogVideoX, LTX Video, LTX-2, Open-Sora, MovieGen, Pyramid Flow, Allegro, Kling 3.0, Seedance 2.0, Wan 2.6, Hailuo 2.3, PixVerse V5, Midjourney Video, Runway Aleph, Kling 4.0, Seedance 2.5, Wan 3.0, HappyWan, LTX-2.5, PixVerse V7, Gemini Omni Flash, Runway Aleph 2, Muse Video 2
 
-### 🖼️ Image (40)
-Stable Diffusion, SDXL, SD 3.5, Midjourney, Midjourney v7, FLUX, FLUX 2, FLUX 2 Max, FLUX Pro, FLUX Kontext, DALL-E 3, ComfyUI, Ideogram, Ideogram 3, Leonardo AI, Adobe Firefly, Adobe Firefly 3, Recraft, Recraft V3, Imagen 3, Imagen 4, GPT-4o Images, GPT Image 1.5, Reve Image, HiDream-I1, Qwen-Image, Qwen-Image Edit, Grok Image, Hunyuan Image 3.0, Seedream 4.5, Gemini 3 Pro Image, Playground v3, Krea AI, Luma Photon, Z-Image, GPT Image 2, Nano Banana 2, Midjourney V8, Ideogram 4, Reve 2.1
+### 🖼️ Image (46)
+Stable Diffusion, SDXL, SD 3.5, Midjourney, Midjourney v7, FLUX, FLUX 2, FLUX 2 Max, FLUX Pro, FLUX Kontext, DALL-E 3, ComfyUI, Ideogram, Ideogram 3, Leonardo AI, Adobe Firefly, Adobe Firefly 3, Recraft, Recraft V3, Imagen 3, Imagen 4, GPT-4o Images, GPT Image 1.5, Reve Image, HiDream-I1, Qwen-Image, Qwen-Image Edit, Grok Image, Hunyuan Image 3.0, Seedream 4.5, Gemini 3 Pro Image, Playground v3, Krea AI, Luma Photon, Z-Image, GPT Image 2, Nano Banana 2, Midjourney V8, Ideogram 4, Reve 2.1, GPT Image 2.6, Nano Banana 3, FLUX 3, Ideogram 4.6, Seedream 5.5, Qwen-Image-2.1
 
 </td>
 <td width="50%">
 
-### 🔊 Audio (26)
-Suno AI, Suno v4.5, Suno v5, Udio, Udio 2.0, ElevenLabs, ElevenLabs SFX, Eleven Music, Mureka AI, SOUNDRAW, Beatoven.ai, Stable Audio 2.0, Stable Audio 2.5, MusicGen, Google MusicFX, Riffusion, Bark, ACE Studio, AIVA, Boomy, Suno v5.5, Lyria 3, MiniMax Music 2.5, ElevenLabs v3, ACE-Step, MMAudio
+### 🔊 Audio (32)
+Suno AI, Suno v4.5, Suno v5, Udio, Udio 2.0, ElevenLabs, ElevenLabs SFX, Eleven Music, Mureka AI, SOUNDRAW, Beatoven.ai, Stable Audio 2.0, Stable Audio 2.5, MusicGen, Google MusicFX, Riffusion, Bark, ACE Studio, AIVA, Boomy, Suno v5.5, Lyria 3, MiniMax Music 2.5, ElevenLabs v3, ACE-Step, MMAudio, Suno v6, Lyria 4, Eleven Music v2.5, ElevenLabs v4, Stable Audio 3.0, MiniMax Music 3.0
 
-### 🧊 3D (26)
-Meshy, Meshy 4, Meshy 5, Tripo AI, Tripo 2.0, Tripo 3.0, Rodin, Rodin Gen-2, Spline, Sloyd, 3DFY.ai, Luma Genie, Masterpiece X, Hunyuan3D, Hunyuan3D 2.1, Trellis, TripoSR, Unique3D, SF3D, InstantMesh, CSM 3D, Hunyuan3D 3.0, TRELLIS.2, SAM 3D, Meshy 6, Marble
+### 🧊 3D (30)
+Meshy, Meshy 4, Meshy 5, Tripo AI, Tripo 2.0, Tripo 3.0, Rodin, Rodin Gen-2, Spline, Sloyd, 3DFY.ai, Luma Genie, Masterpiece X, Hunyuan3D, Hunyuan3D 2.1, Trellis, TripoSR, Unique3D, SF3D, InstantMesh, CSM 3D, Hunyuan3D 3.0, TRELLIS.2, SAM 3D, Meshy 6, Marble, Meshy 7.5, Hunyuan3D 3.6, Tripo H3.5, Rodin Gen-2.5
 
 ### ✍️ Creative (34)
 Story Writer, Code Generator, Technical Writer, Marketing Copy, SEO Content, Screenplay Writer, Social Media, Podcast Script, UX Writer, Press Release, Poetry, Data Analysis, Business Plan, Academic Writer, Tutorial Writer, Newsletter, Legal Documents, Grant Writing, API Documentation, Course Content, Pitch Deck, Meeting Notes, Changelog, Recipe Writer, Travel Guide, Workout Plan, Resume/CV, Cover Letter, Product Description, Email Template, Speech Writer, FAQ Writer, Bio Writer, Testimonial
@@ -172,18 +172,20 @@ Story Writer, Code Generator, Technical Writer, Marketing Copy, SEO Content, Scr
 
 ## 🧠 LLM Options
 
-PromptMill automatically selects a tier based on detected VRAM. All tiers are **uncensored Dolphin 3.0** builds. The VRAM column is weights plus KV cache at the listed context length, not weights alone. The chat template is read from the GGUF, not hardcoded.
+PromptMill automatically selects a tier based on detected VRAM. All tiers are **uncensored** builds of Qwen 3.5, Gemma 4 and Qwen 3.8, with thinking switched off. The VRAM column is weights plus KV cache at the listed context length, not weights alone. The chat template is read from the GGUF, not hardcoded.
 
 | VRAM | Model | Context | Needs | Quality |
 |:-----|:------|:--------|:------|:--------|
-| CPU | Dolphin 3.0 Llama 3.2 1B Q8 | 4K | ~1.5GB | ⭐ |
-| 4GB | Dolphin 3.0 Llama 3.2 3B Q4_K_M | 4K | ~2.5GB | ⭐⭐ |
-| 6GB | Dolphin 3.0 Llama 3.2 3B Q8 | 4K | ~4GB | ⭐⭐⭐ |
-| 8GB | Dolphin 3.0 Llama 3.1 8B Q4_K_M | 8K | ~6GB | ⭐⭐⭐⭐ |
-| 12GB | Dolphin 3.0 Llama 3.1 8B Q6_K_L | 8K | ~8GB | ⭐⭐⭐⭐ |
-| 16GB | Dolphin 3.0 Llama 3.1 8B Q8 | 16K | ~10GB | ⭐⭐⭐⭐⭐ |
-| 24GB | Dolphin 3.0 Mistral 24B Q4_K_M | 32K | ~21GB | ⭐⭐⭐⭐⭐ |
-| 32GB+ | Dolphin 3.0 Mistral 24B Q6_K_L | 32K | ~25GB | ⭐⭐⭐⭐⭐ |
+| CPU | Qwen 3.5 2B Q6_K | 8K | ~2GB | ⭐ |
+| 4GB | Qwen 3.5 4B Q4_K_M | 8K | ~3GB | ⭐⭐ |
+| 6GB | Qwen 3.5 4B Q8 | 8K | ~5GB | ⭐⭐⭐ |
+| 8GB | Qwen 3.5 9B Q4_K_M | 8K | ~6GB | ⭐⭐⭐⭐ |
+| 12GB | Gemma 4 12B Q5_K_M | 8K | ~9GB | ⭐⭐⭐⭐ |
+| 16GB | Gemma 4 12B Q8 | 16K | ~14GB | ⭐⭐⭐⭐⭐ |
+| 24GB | Qwen 3.8 27B Q4_K | 32K | ~20GB | ⭐⭐⭐⭐⭐ |
+| 32GB+ | Qwen 3.8 27B Q6_K | 32K | ~26GB | ⭐⭐⭐⭐⭐ |
+
+Upgrading from 3.5 or older: the new model is downloaded on first use. The old Dolphin files stay in the model volume until you press **Delete All** in the model management panel, which removes every downloaded model.
 
 ---
 
@@ -233,10 +235,10 @@ Health response:
 ```json
 {
   "status": "healthy",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "model_loaded": false,
   "model_path": null,
-  "roles_count": 169,
+  "roles_count": 194,
   "disk_usage_bytes": 0
 }
 ```
@@ -248,7 +250,7 @@ Health response:
 The app auto-configures based on your hardware:
 
 - **GPU detected** → Uses all layers on GPU, selects model by VRAM
-- **No GPU** → CPU mode with the lightweight 1B model
+- **No GPU** → CPU mode with the lightweight 2B model
 
 The UI overrides both: pick any tier, and set GPU layers manually (changing it reloads the model with the new split).
 
@@ -291,7 +293,7 @@ PromptMill/
 │   ├── infrastructure/      # Infrastructure layer (adapters, config)
 │   │   ├── adapters/        # LlamaCpp, HuggingFace, NvidiaSmi adapters
 │   │   ├── config/          # Settings, ModelConfigs
-│   │   └── persistence/     # RolesData (169 prompt templates)
+│   │   └── persistence/     # RolesData (194 prompt templates)
 │   └── presentation/        # Presentation layer
 │       ├── gradio_app.py    # Gradio UI
 │       ├── api.py           # REST API router

@@ -4,7 +4,7 @@ import contextlib
 import hashlib
 import logging
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import override
 
@@ -125,6 +125,20 @@ class HuggingFaceAdapter(ModelRepositoryPort):
             logger.info(f"Model deleted: {path}")
             return True
         return False
+
+    @override
+    def find_files(self, filenames: Iterable[str]) -> list[str]:
+        """Return those of the given file names that exist in local storage."""
+        return [name for name in filenames if (self._models_dir / name).is_file()]
+
+    @override
+    def delete_files(self, filenames: Iterable[str]) -> int:
+        """Delete the given files from local storage and return how many existed."""
+        found = self.find_files(filenames)
+        for name in found:
+            (self._models_dir / name).unlink()
+            logger.info(f"Retired model file deleted: {name}")
+        return len(found)
 
     @override
     def get_disk_usage(self) -> int:
