@@ -172,18 +172,18 @@ Story Writer, Code Generator, Technical Writer, Marketing Copy, SEO Content, Scr
 
 ## 🧠 LLM Options
 
-PromptMill automatically selects a tier based on detected VRAM. All tiers are **uncensored** builds of Qwen 3.5, Gemma 4 and Qwen 3.8, with thinking switched off. The VRAM column is weights plus KV cache at the listed context length, not weights alone. The chat template is read from the GGUF, not hardcoded.
+PromptMill automatically selects a tier based on detected VRAM. All tiers are **uncensored** builds of Qwen 3.5, Gemma 4 and Qwen 3.8, with thinking switched off. The Needs column is the whole process measured on an RTX 5090 at the listed context length (the CPU row is an estimate). The chat template is read from the GGUF, not hardcoded.
 
 | VRAM | Model | Context | Needs | Quality |
 |:-----|:------|:--------|:------|:--------|
 | CPU | Qwen 3.5 2B Q6_K | 8K | ~2GB | ⭐ |
-| 4GB | Qwen 3.5 4B Q4_K_M | 8K | ~3GB | ⭐⭐ |
-| 6GB | Qwen 3.5 4B Q8 | 8K | ~5GB | ⭐⭐⭐ |
-| 8GB | Qwen 3.5 9B Q4_K_M | 8K | ~6GB | ⭐⭐⭐⭐ |
-| 12GB | Gemma 4 12B Q5_K_M | 8K | ~9GB | ⭐⭐⭐⭐ |
-| 16GB | Gemma 4 12B Q8 | 16K | ~14GB | ⭐⭐⭐⭐⭐ |
-| 24GB | Qwen 3.8 27B Q4_K | 32K | ~20GB | ⭐⭐⭐⭐⭐ |
-| 32GB+ | Qwen 3.8 27B Q6_K | 32K | ~26GB | ⭐⭐⭐⭐⭐ |
+| 4GB | Qwen 3.5 2B Q8 | 8K | ~3.1GB | ⭐⭐ |
+| 6GB | Qwen 3.5 4B Q6_K | 8K | ~4.6GB | ⭐⭐⭐ |
+| 8GB | Qwen 3.5 9B Q4_K_M | 8K | ~6.1GB | ⭐⭐⭐⭐ |
+| 12GB | Gemma 4 12B Q5_K_M | 8K | ~9.7GB | ⭐⭐⭐⭐ |
+| 16GB | Gemma 4 12B Q8 | 16K | ~13.7GB | ⭐⭐⭐⭐⭐ |
+| 24GB | Qwen 3.8 27B Q4_K | 32K | ~18.1GB | ⭐⭐⭐⭐⭐ |
+| 32GB+ | Qwen 3.8 27B Q6_K | 32K | ~23.1GB | ⭐⭐⭐⭐⭐ |
 
 Upgrading from 3.5 or older: the new model is downloaded on first use. The old Dolphin files stay in the model volume until you press **Delete All** in the model management panel, which removes every downloaded model.
 

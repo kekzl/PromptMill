@@ -25,26 +25,26 @@ MODEL_CONFIGS: dict[str, Model] = {
     "4gb_vram": Model(
         key="4gb_vram",
         name="4GB VRAM (GTX 1650, RTX 3050)",
-        repo_id="HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive",
-        filename="Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf",
+        repo_id="HauhauCS/Qwen3.5-2B-Uncensored-HauhauCS-Aggressive",
+        filename="Qwen3.5-2B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf",
         context_length=8192,
         n_gpu_layers=-1,
-        description="Qwen 3.5 4B Q4_K_M - Uncensored, good balance",
-        vram_required="~3GB",
-        revision="c09cdbcdb1fefad6d335809d445621b5f5ba0c6e",
-        sha256="79e28ecacf84e75b6056cf4059636d435aa9eb67795780f7b7dbc7d32a962741",
+        description="Qwen 3.5 2B Q8 - Uncensored, good balance",
+        vram_required="~3.1GB",
+        revision="2bcf35c1ebf62c837c12c1aa90b578ff4717e831",
+        sha256="3d6ba5655ffb7be0108607b8764ba33920ad23335f08d683806bfa979d838793",
     ),
     "6gb_vram": Model(
         key="6gb_vram",
         name="6GB VRAM (RTX 2060, RTX 3060)",
         repo_id="HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive",
-        filename="Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-Q8_0.gguf",
+        filename="Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-Q6_K.gguf",
         context_length=8192,
         n_gpu_layers=-1,
-        description="Qwen 3.5 4B Q8 - Uncensored, high quality",
-        vram_required="~5GB",
+        description="Qwen 3.5 4B Q6_K - Uncensored, high quality",
+        vram_required="~4.6GB",
         revision="c09cdbcdb1fefad6d335809d445621b5f5ba0c6e",
-        sha256="3aa21dfc185595bb9f3f8f98f08325fcecfdf446c510ce2b03fe19104e700c16",
+        sha256="ba93c21300854075ab42655bc30dca82c7c6c958f511d1ec9ea2b3e750b4b75f",
     ),
     "8gb_vram": Model(
         key="8gb_vram",
@@ -54,7 +54,7 @@ MODEL_CONFIGS: dict[str, Model] = {
         context_length=8192,
         n_gpu_layers=-1,
         description="Qwen 3.5 9B Q4_K_M - Uncensored, excellent",
-        vram_required="~6GB",
+        vram_required="~6.1GB",
         revision="0a41c68809d375475f954be12ba7c40efa56c2a9",
         sha256="2ca636d9e81d3d23ca9b60c234fe185d30ec082eeba69ce770fdb0c76559a4f5",
     ),
@@ -66,7 +66,7 @@ MODEL_CONFIGS: dict[str, Model] = {
         context_length=8192,
         n_gpu_layers=-1,
         description="Gemma 4 12B Q5_K_M - Uncensored, premium",
-        vram_required="~9GB",
+        vram_required="~9.7GB",
         revision="ca1e60be3a69f79a699ff85c9c3f97a1614e5617",
         sha256="02635254d20e4732b9b2b2ae4504509195ff88e6bd9fb1fac445b20dc9416bea",
     ),
@@ -78,7 +78,7 @@ MODEL_CONFIGS: dict[str, Model] = {
         context_length=16384,
         n_gpu_layers=-1,
         description="Gemma 4 12B Q8 - Uncensored, maximum quality",
-        vram_required="~14GB",
+        vram_required="~13.7GB",
         revision="ca1e60be3a69f79a699ff85c9c3f97a1614e5617",
         sha256="e4734aeb71209e9595eaac1b46b6370f4329cad4515ab449a788cb3b04745dec",
     ),
@@ -90,7 +90,7 @@ MODEL_CONFIGS: dict[str, Model] = {
         context_length=32768,
         n_gpu_layers=-1,
         description="Qwen 3.8 27B Q4_K, 32K context - Uncensored, large model",
-        vram_required="~20GB",
+        vram_required="~18.1GB",
         revision="c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
         sha256="6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
     ),
@@ -102,7 +102,7 @@ MODEL_CONFIGS: dict[str, Model] = {
         context_length=32768,
         n_gpu_layers=-1,
         description="Qwen 3.8 27B Q6_K, 32K context - Uncensored, maximum quality",
-        vram_required="~26GB",
+        vram_required="~23.1GB",
         revision="c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
         sha256="a5c159519d7bdba523578977d649dbfc48f2e47277ec77edd77670003b5b2492",
     ),
@@ -197,13 +197,13 @@ def select_model_by_vram(vram_mb: int) -> Model:
             return MODEL_CONFIGS["24gb_vram"]
         case v if v >= 14:
             return MODEL_CONFIGS["16gb_vram"]
-        case v if v >= 10:
+        case v if v >= 11:
             return MODEL_CONFIGS["12gb_vram"]
         case v if v >= 7:
             return MODEL_CONFIGS["8gb_vram"]
         case v if v >= 5:
             return MODEL_CONFIGS["6gb_vram"]
-        case v if v >= 3:
+        case v if v >= 3.5:
             return MODEL_CONFIGS["4gb_vram"]
         case _:
             return MODEL_CONFIGS["cpu_only"]
