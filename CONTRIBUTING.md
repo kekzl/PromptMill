@@ -132,7 +132,16 @@ so that adding a target cannot break unrelated assertions.
 2. Extend the `select_model_by_vram` match block
 3. `vram_required` is weights **plus KV cache at the configured context length**,
    not weights alone
-4. Set `chat_format` if the base architecture is not Llama 3
+4. Set `revision` to the commit hash and `sha256` to the file's digest, both shown on
+   the Hugging Face file page. A test rejects branch names and missing digests
+5. Leave `chat_format` unset: the template embedded in the GGUF is used. A wrong
+   override produces garbage output without an error
+6. Update the tier table in `README.md`
+
+### Changing Dependencies
+
+Edit `pyproject.toml`, then run `uv lock` and commit `uv.lock`. All images install from
+the lockfile, and CI fails when the two disagree.
 
 ## Pull Request Guidelines
 

@@ -764,7 +764,7 @@ class GradioApp:
         <div style="text-align: center; padding: 20px 0 10px 0;">
             {logo_html}
             <p style="color: #94a3b8; margin: 8px 0 0 0; font-size: 14px;">
-                AI-powered prompt generator for video, image, and creative content
+                AI-powered prompt generator for video, image, audio, 3D and creative content
             </p>
             <p style="color: #64748b; margin: 4px 0 0 0; font-size: 12px;">
                 {gpu_status}
@@ -791,7 +791,7 @@ class GradioApp:
             if logo_path.exists():
                 content = logo_path.read_text()
                 encoded = base64.b64encode(content.encode()).decode()
-                return f'<img src="data:image/svg+xml;base64,{encoded}" alt="PromptMill" style="height: 48px; margin-bottom: 8px;">'
+                return f'<img src="data:image/svg+xml;base64,{encoded}" alt="PromptMill" style="display: block; height: 48px; margin: 0 auto 8px;">'
         except Exception as e:
             logger.warning(f"Failed to load logo: {e}")
         return '<h1 style="color: #818cf8; margin: 0;">PromptMill</h1>'
