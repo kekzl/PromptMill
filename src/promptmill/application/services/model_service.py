@@ -12,6 +12,7 @@ from promptmill.domain.entities.gpu_info import GPUInfo
 from promptmill.domain.entities.model import Model
 from promptmill.domain.ports.model_repository_port import ModelRepositoryPort
 from promptmill.infrastructure.config.model_configs import (
+    RETIRED_FILES,
     get_all_models,
     get_model_by_name,
     get_model_names,
@@ -112,6 +113,14 @@ class ModelService:
             True if model file exists locally.
         """
         return self.model_repository.get_model_path(model) is not None
+
+    def count_retired_files(self) -> int:
+        """Count downloaded files that only earlier releases used."""
+        return len(self.model_repository.find_files(RETIRED_FILES))
+
+    def delete_retired_files(self) -> int:
+        """Delete downloaded files that only earlier releases used."""
+        return self.model_repository.delete_files(RETIRED_FILES)
 
     def get_disk_usage(self) -> int:
         """Get disk usage of all models.

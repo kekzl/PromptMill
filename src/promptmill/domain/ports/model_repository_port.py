@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from promptmill.domain.entities.model import Model
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
 
 class ModelRepositoryPort(ABC):
@@ -63,6 +63,16 @@ class ModelRepositoryPort(ABC):
         Raises:
             OSError: If deletion fails due to permissions or other issues.
         """
+        ...
+
+    @abstractmethod
+    def find_files(self, filenames: "Iterable[str]") -> list[str]:
+        """Return those of the given file names that exist in local storage."""
+        ...
+
+    @abstractmethod
+    def delete_files(self, filenames: "Iterable[str]") -> int:
+        """Delete the given files from local storage and return how many existed."""
         ...
 
     @abstractmethod

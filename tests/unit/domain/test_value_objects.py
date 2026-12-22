@@ -160,11 +160,11 @@ class TestPromptGenerationResult:
         """Test creating a valid result."""
         result = PromptGenerationResult(
             content="A beautiful sunset over the ocean",
-            model_used="Dolphin 3.0 8B",
+            model_used="Qwen 3.5 9B",
             role_used="Wan2.1",
         )
         assert "sunset" in result.content
-        assert result.model_used == "Dolphin 3.0 8B"
+        assert result.model_used == "Qwen 3.5 9B"
         assert result.role_used == "Wan2.1"
 
     def test_result_is_frozen(self) -> None:

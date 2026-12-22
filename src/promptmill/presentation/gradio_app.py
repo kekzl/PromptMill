@@ -701,9 +701,18 @@ class GradioApp:
         models = self.model_service.get_available_models()
         downloaded = [m for m in models if self.model_service.is_model_downloaded(m)]
 
+        retired = self.model_service.count_retired_files()
+        retired_note = (
+            f"\n\n{retired} file(s) from an older PromptMill version are no longer used. "
+            "**Delete All** removes them too."
+            if retired
+            else ""
+        )
+
         if not downloaded:
             return (
-                "**No models downloaded yet**\n\nModels will be downloaded on first use.",
+                "**No models downloaded yet**\n\nModels will be downloaded on first use."
+                + retired_note,
                 gr.update(choices=[], visible=False),
                 gr.update(visible=False),
                 gr.update(visible=False),
@@ -718,7 +727,7 @@ class GradioApp:
             choices.append(model.name)
 
         return (
-            "\n".join(lines),
+            "\n".join(lines) + retired_note,
             gr.update(choices=choices, visible=True, value=None),
             gr.update(visible=True),
             gr.update(visible=False),
@@ -741,7 +750,7 @@ class GradioApp:
     def _delete_all_models(self) -> Any:
         """Delete all downloaded models."""
         models = self.model_service.get_available_models()
-        count = 0
+        count = self.model_service.delete_retired_files()
 
         for model in models:
             if self.model_service.is_model_downloaded(model) and self.model_service.delete_model(
@@ -750,7 +759,7 @@ class GradioApp:
                 count += 1
 
         if count > 0:
-            return gr.update(value=f"Deleted {count} models", visible=True)
+            return gr.update(value=f"Deleted {count} model file(s)", visible=True)
         return gr.update(value="No models to delete", visible=True)
 
     # =========================================================================

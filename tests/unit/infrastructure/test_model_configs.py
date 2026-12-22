@@ -4,9 +4,11 @@ import re
 
 import pytest
 
+from promptmill.domain.value_objects.prompt_request import MAX_INPUT_LENGTH, MAX_TOKENS
 from promptmill.infrastructure.config.model_configs import (
     MODEL_CONFIGS,
     MODEL_KEYS_ORDERED,
+    RETIRED_FILES,
     get_all_models,
     get_model_by_key,
     get_model_by_name,
@@ -41,14 +43,23 @@ class TestTierIntegrity:
 
     def test_tiers_use_the_embedded_chat_template(self) -> None:
         """A hardcoded template can disagree with the GGUF and yields garbage
-        output, not an error: Dolphin 3.0 is ChatML, not llama-3."""
+        output, not an error: ChatML and Gemma turns are not interchangeable."""
         assert all(m.chat_format is None for m in get_all_models())
 
     def test_large_tiers_run_a_larger_model(self) -> None:
-        """The 24GB and 32GB tiers run the 24B model, not the 16GB tier's 8B."""
+        """The 24GB and 32GB tiers run the 27B model, not the 16GB tier's 12B."""
         for key in ("24gb_vram", "32gb_vram"):
             assert MODEL_CONFIGS[key].repo_id != MODEL_CONFIGS["16gb_vram"].repo_id
-            assert "24B" in MODEL_CONFIGS[key].repo_id
+            assert "27B" in MODEL_CONFIGS[key].repo_id
+
+    def test_retired_files_are_not_in_use(self) -> None:
+        """Delete All removes retired files, so none may belong to a tier."""
+        assert not set(RETIRED_FILES) & {m.filename for m in get_all_models()}
+
+    def test_longest_request_fits_every_context(self) -> None:
+        """Input limit (about 3 characters per token), output and template fit."""
+        needed = MAX_INPUT_LENGTH // 3 + MAX_TOKENS + 1000
+        assert min(m.context_length for m in get_all_models()) >= needed
 
     def test_downloads_are_pinned(self) -> None:
         """A branch name or a missing digest would accept a replaced file."""
@@ -95,13 +106,14 @@ class TestVramSelection:
         [
             (0, "cpu_only"),
             (2, "cpu_only"),
-            (3, "4gb_vram"),
+            (3, "cpu_only"),
             (4, "4gb_vram"),
             (5, "6gb_vram"),
             (6, "6gb_vram"),
             (7, "8gb_vram"),
             (8, "8gb_vram"),
-            (10, "12gb_vram"),
+            (10, "8gb_vram"),
+            (11, "12gb_vram"),
             (12, "12gb_vram"),
             (14, "16gb_vram"),
             (16, "16gb_vram"),

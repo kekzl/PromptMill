@@ -1,7 +1,9 @@
 """LlamaCpp adapter implementing LLMPort."""
 
+import functools
 import gc
 import logging
+import secrets
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, override
@@ -175,7 +177,7 @@ class LlamaCppAdapter(LLMPort):
 
         try:
             # Lazy import to avoid loading llama_cpp until needed
-            from llama_cpp import Llama
+            from llama_cpp import Llama, llama_chat_format
 
             self._llm = Llama(
                 model_path=model_path,
@@ -183,8 +185,24 @@ class LlamaCppAdapter(LLMPort):
                 n_gpu_layers=n_gpu_layers,
                 n_batch=self._batch_size,
                 chat_format=effective_chat_format,
+                flash_attn=True,
+                # Keep the full window cache: with swa_full=False Gemma 4 Q5 fell into
+                # word loops in 12 of 44 runs, against 0 of 52 with it.
+                swa_full=True,
+                # The library default is one fixed seed, so every reload would repeat
+                # the same prompt for the same input.
+                seed=secrets.randbelow(2**32 - 1) + 1,
                 verbose=False,
             )
+            # Qwen and Gemma templates think by default, which would end up in the
+            # prompt. create_chat_completion takes no template arguments, so bind
+            # the switch to the handler; templates without it ignore the variable.
+            handler = (
+                self._llm.chat_handler
+                or self._llm._chat_handlers.get(self._llm.chat_format)
+                or llama_chat_format.get_chat_completion_handler(self._llm.chat_format)
+            )
+            self._llm.chat_handler = functools.partial(handler, enable_thinking=False)
             self._model_path = model_path
             self._gpu_layers = n_gpu_layers
             self._context_length = context_length

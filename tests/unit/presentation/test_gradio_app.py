@@ -249,3 +249,20 @@ class TestHistoryEntryType:
         """State holds typed entries, not raw tuples."""
         history, _, _ = app._record_generation([], "idea", "[Video] Sora 2", "m", "prompt")
         assert isinstance(history[0], HistoryEntry)
+
+
+class TestRetiredModelFiles:
+    """Files from older releases are reported and removable."""
+
+    def test_refresh_mentions_them(self, app: GradioApp) -> None:
+        app.model_service.is_model_downloaded.return_value = False
+        app.model_service.count_retired_files.return_value = 2
+        assert "2 file(s) from an older" in app._refresh_models_list()[0]
+
+        app.model_service.count_retired_files.return_value = 0
+        assert "older" not in app._refresh_models_list()[0]
+
+    def test_delete_all_counts_them(self, app: GradioApp) -> None:
+        app.model_service.is_model_downloaded.return_value = False
+        app.model_service.delete_retired_files.return_value = 2
+        assert "Deleted 2" in app._delete_all_models()["value"]
