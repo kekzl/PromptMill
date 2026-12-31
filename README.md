@@ -410,3 +410,7 @@ MIT License - see [LICENSE](LICENSE) for details.
 Made with ❤️ for the AI creative community
 
 </div>
+
+## Author
+
+Built by [Raph](https://github.com/kekzl), who also runs [AImeric](https://aimeric.de/?utm_source=github): online training on AI literacy, cyber security and data protection for companies (in German).
